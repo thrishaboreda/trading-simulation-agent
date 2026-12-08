@@ -9,6 +9,8 @@ Gradio theme.
 
 from __future__ import annotations
 
+import os
+
 from typing import Any, Tuple, Optional, List, Dict
 
 import gradio as gr
@@ -631,4 +633,4 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
 
 
 if __name__ == "__main__":
-    demo.launch(footer_links=["gradio", "settings"])
+    demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", 7860)), footer_links=["gradio", "settings"])
