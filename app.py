@@ -1,4 +1,4 @@
-﻿"""Gradio UI for the Trading Simulation Account Manager.
+"""Gradio UI for the Trading Simulation Account Manager.
 
 This module wires up a polished, single-user demo for the AccountService
 backend defined in ``account_backend.py``. The UI uses a custom palette
@@ -8,8 +8,6 @@ Gradio theme.
 """
 
 from __future__ import annotations
-
-import os
 
 from typing import Any, Tuple, Optional, List, Dict
 
@@ -77,7 +75,7 @@ CUSTOM_CSS = f"""
     margin: 0 auto !important;
 }}
 
-/* Header banner â€” uses a gradient that works in both light and dark mode */
+/* Header banner — uses a gradient that works in both light and dark mode */
 #app-header {{
     background: linear-gradient(
         135deg,
@@ -103,7 +101,7 @@ CUSTOM_CSS = f"""
     font-size: 0.95rem;
 }}
 
-/* Section cards â€” rely on theme background variables so they adapt
+/* Section cards — rely on theme background variables so they adapt
    automatically to light/dark mode. */
 .section-card {{
     border: 1px solid var(--border-color-primary);
@@ -196,24 +194,24 @@ def _fmt_money(value: float) -> str:
 def format_summary(summary: Dict[str, Any]) -> str:
     pl = summary.get("profit_loss", 0.0)
     if pl > 0:
-        pl_label = f"ðŸŸ¢ **+{_fmt_money(pl)}**"
+        pl_label = f"🟢 **+{_fmt_money(pl)}**"
     elif pl < 0:
-        pl_label = f"ðŸ”´ **{_fmt_money(pl)}**"
+        pl_label = f"🔴 **{_fmt_money(pl)}**"
     else:
-        pl_label = f"âšª **{_fmt_money(pl)}**"
+        pl_label = f"⚪ **{_fmt_money(pl)}**"
 
     holdings = summary.get("holdings", {}) or {}
     holdings_str = (
-        ", ".join(f"{sym} Ã— {qty}" for sym, qty in holdings.items())
+        ", ".join(f"{sym} × {qty}" for sym, qty in holdings.items())
         if holdings else "_(none)_"
     )
 
     return (
-        "### ðŸ“Š Account Summary\n\n"
+        "### 📊 Account Summary\n\n"
         f"| Field | Value |\n"
         f"|---|---|\n"
-        f"| **Owner** | {summary.get('owner_name', 'â€”')} |\n"
-        f"| **Account ID** | `{summary.get('account_id', 'â€”')}` |\n"
+        f"| **Owner** | {summary.get('owner_name', '—')} |\n"
+        f"| **Account ID** | `{summary.get('account_id', '—')}` |\n"
         f"| **Cash Balance** | {_fmt_money(summary.get('cash_balance', 0))} |\n"
         f"| **Holdings Market Value** | {_fmt_money(summary.get('holdings_market_value', 0))} |\n"
         f"| **Portfolio Value** | **{_fmt_money(summary.get('portfolio_value', 0))}** |\n"
@@ -252,11 +250,11 @@ def transaction_rows(transactions: List[Dict[str, Any]]) -> List[List[Any]]:
 def _status(kind: str, message: str) -> str:
     """Render a status message with a colored badge."""
     if kind == "ok":
-        return f"âœ… **Success:** {message}"
+        return f"✅ **Success:** {message}"
     if kind == "warn":
-        return f"âš ï¸ **Notice:** {message}"
+        return f"⚠️ **Notice:** {message}"
     if kind == "err":
-        return f"âŒ **Error:** {message}"
+        return f"❌ **Error:** {message}"
     return message
 
 
@@ -410,7 +408,7 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
     gr.HTML(
         """
         <div id="app-header">
-            <h1>ðŸ“ˆ Trading Simulation Account Manager</h1>
+            <h1>📈 Trading Simulation Account Manager</h1>
             <p>Create accounts, manage cash, and simulate trades on AAPL, TSLA, and GOOGL.</p>
         </div>
         """
@@ -423,7 +421,7 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
     with gr.Row(equal_height=True):
         with gr.Column(scale=1):
             with gr.Group(elem_classes=["section-card"]):
-                gr.Markdown("### ðŸ‘¤ Create Account")
+                gr.Markdown("### 👤 Create Account")
                 owner_name_input = gr.Textbox(
                     label="Owner Name",
                     placeholder="e.g. Alice Anderson",
@@ -441,7 +439,7 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
 
         with gr.Column(scale=1):
             with gr.Group(elem_classes=["section-card"]):
-                gr.Markdown("### ðŸ—‚ï¸ Active Account")
+                gr.Markdown("### 🗂️ Active Account")
                 account_dropdown = gr.Dropdown(
                     label="Select Account",
                     choices=[],
@@ -449,22 +447,22 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
                     interactive=True,
                 )
                 refresh_button = gr.Button(
-                    "ðŸ”„ Refresh View",
+                    "🔄 Refresh View",
                     variant="secondary",
                 )
 
     # Status bar
-    status_markdown = gr.Markdown("_Welcome â€” create an account to begin._", elem_id="status-bar")
+    status_markdown = gr.Markdown("_Welcome — create an account to begin._", elem_id="status-bar")
 
     # Tabs
     with gr.Tabs():
-        with gr.Tab("ðŸ“Š Portfolio Summary"):
+        with gr.Tab("📊 Portfolio Summary"):
             summary_markdown = gr.Markdown(
                 "_No account selected. Create one to get started._",
                 elem_id="summary-card",
             )
 
-        with gr.Tab("ðŸ’µ Cash Operations"):
+        with gr.Tab("💵 Cash Operations"):
             with gr.Row():
                 with gr.Column():
                     with gr.Group(elem_classes=["section-card"]):
@@ -485,11 +483,11 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
                             "Withdraw", elem_classes=["brand-primary"]
                         )
 
-        with gr.Tab("ðŸ’¹ Trading"):
+        with gr.Tab("💹 Trading"):
             with gr.Group(elem_classes=["section-card"]):
                 gr.Markdown(
                     "### Buy / Sell Shares\n"
-                    "**Available symbols:** `AAPL` ($150.00) Â· `TSLA` ($250.00) Â· `GOOGL` ($2,800.00)"
+                    "**Available symbols:** `AAPL` ($150.00) · `TSLA` ($250.00) · `GOOGL` ($2,800.00)"
                 )
                 with gr.Row():
                     trade_symbol_input = gr.Dropdown(
@@ -505,10 +503,10 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
                         minimum=0,
                     )
                 with gr.Row():
-                    buy_button = gr.Button("ðŸŸ¦ Buy", elem_classes=["brand-buy"])
-                    sell_button = gr.Button("ðŸŸª Sell", elem_classes=["brand-sell"])
+                    buy_button = gr.Button("🟦 Buy", elem_classes=["brand-buy"])
+                    sell_button = gr.Button("🟪 Sell", elem_classes=["brand-sell"])
 
-        with gr.Tab("ðŸ“¦ Holdings"):
+        with gr.Tab("📦 Holdings"):
             holdings_dataframe = gr.Dataframe(
                 headers=["Symbol", "Quantity", "Current Price", "Market Value"],
                 datatype=["str", "number", "number", "number"],
@@ -516,7 +514,7 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
                 wrap=True,
             )
 
-        with gr.Tab("ðŸ§¾ Transactions"):
+        with gr.Tab("🧾 Transactions"):
             transactions_dataframe = gr.Dataframe(
                 headers=[
                     "ID", "Timestamp", "Type", "Symbol",
@@ -531,7 +529,7 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
             )
 
     gr.Markdown(
-        "Trading Simulation â€¢ For demonstration only â€” prices are fixed test values.",
+        "Trading Simulation • For demonstration only — prices are fixed test values.",
         elem_id="footer-note",
     )
 
@@ -633,7 +631,4 @@ with gr.Blocks(theme=THEME, css=CUSTOM_CSS, title="Trading Simulation Account Ma
 
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", 7860)), footer_links=["gradio", "settings"])
-
-
-
+    demo.launch(footer_links=["gradio", "settings"])
